@@ -32,8 +32,20 @@ function App() {
       toast.error("No password to copy ⚠️");
       return;
     }
-    navigator.clipboard.writeText(fPass);
-    toast.success("password copied successfully 🎉");
+    // Try navigator.clipboard first (works on HTTPS or localhost)
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(fPass);
+      toast.success("password copied successfully 🎉");
+    } else {
+      // Fallback for HTTP
+      const input = document.createElement("input");
+      input.value = fPass;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      document.body.removeChild(input);
+      toast.success("password copied success 🎉");
+    }
   };
 
   return (
